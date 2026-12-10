@@ -356,8 +356,10 @@ def main():
         "report": report,
         "news": headlines,
         "history": hist[-120:],
-        "sources": {"prices": "Yahoo Finance", "fundamentals": "Finnhub" if FINNHUB else None,
-                    "news": "TinyFish" if TINYFISH else None, "ai": "Groq Llama 3.3" if GROQ else None},
+        "sources": {"prices": "Yahoo Finance",
+                    "fundamentals": "Finnhub" if FINNHUB else "Yahoo (στιγμιότυπο " + CFG.get("fundamentals_snapshot", {}).get("_date", "") + ")",
+                    "news": "TinyFish" if TINYFISH else None,
+                    "ai": ("Groq · " + report.get("model", "")) if report.get("by") == "ai" else None},
     }
     (OUT_DIR / "dashboard.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"OK  £{total:.2f}  vs base {vs_base:+.1f}%  dd {dd:.1f}%  {status_text}  mood {mood}")
