@@ -1,0 +1,38 @@
+name: Σύμβουλος
+
+on:
+  schedule:
+    - cron: '23 22 * * 1-5'   # μετά το κλείσιμο της Wall Street (ώρα UTC)
+    - cron: '41 10 * * 0'     # Κυριακή: εβδομαδιαία ενημέρωση
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['advisor/**', '.github/workflows/advisor.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: advisor
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Τρέξε τον σύμβουλο
+        run: python advisor/advisor.py
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          TINYFISH_API_KEY: ${{ secrets.TINYFISH_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      - name: Αποθήκευση δεδομένων
+        run: |
+          git config user.name "guru-advisor"
+          git config user.email "guru-advisor@users.noreply.github.com"
+          git add frontend/public/data
+          git diff --cached --quiet || git commit -m "Σύμβουλος: ενημέρωση $(date -u +%F)"
+          git pull --rebase --autostash && git push
