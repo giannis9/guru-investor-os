@@ -11,23 +11,159 @@
   "max_weight_pct": 25,
   "ref_fx_gbpusd": 1.2912222,
   "positions": [
-    {"ticker": "PLTR",  "name": "Palantir",          "yahoo": "PLTR",   "ccy": "USD", "ref_price": 180.87,  "value_gbp_ref": 153.8, "plan": "trim",  "theme": "AI λογισμικό"},
-    {"ticker": "LITE",  "name": "Lumentum",          "yahoo": "LITE",   "ccy": "USD", "ref_price": 552.60,  "value_gbp_ref": 111.2, "plan": "hold",  "theme": "AI οπτικά"},
-    {"ticker": "VUSA",  "name": "Vanguard S&P 500",  "yahoo": "VUSA.L", "ccy": "GBP", "ref_price": 104.5725,"value_gbp_ref": 32.3,  "plan": "core",  "theme": "Πυρήνας"},
-    {"ticker": "AMD",   "name": "AMD",               "yahoo": "AMD",    "ccy": "USD", "ref_price": 407.45,  "value_gbp_ref": 15.5,  "plan": "hold",  "theme": "AI chips"},
-    {"ticker": "ASTS",  "name": "AST SpaceMobile",   "yahoo": "ASTS",   "ccy": "USD", "ref_price": 24.93,   "value_gbp_ref": 12.7,  "plan": "close", "theme": "Διάστημα"},
-    {"ticker": "GOOGL", "name": "Alphabet",          "yahoo": "GOOGL",  "ccy": "USD", "ref_price": 271.98,  "value_gbp_ref": 12.0,  "plan": "add",   "theme": "Ποιότητα"},
-    {"ticker": "NBIS",  "name": "Nebius",            "yahoo": "NBIS",   "ccy": "USD", "ref_price": 90.23,   "value_gbp_ref": 4.7,   "plan": "close", "theme": "AI cloud"},
-    {"ticker": "AGX",   "name": "Argan",             "yahoo": "AGX",    "ccy": "USD", "ref_price": 290.38,  "value_gbp_ref": 3.9,   "plan": "close", "theme": "Ενέργεια"},
-    {"ticker": "STRL",  "name": "Sterling Infra",    "yahoo": "STRL",   "ccy": "USD", "ref_price": 274.62,  "value_gbp_ref": 3.5,   "plan": "close", "theme": "Υποδομές"}
+    {
+      "ticker": "PLTR",
+      "name": "Palantir",
+      "yahoo": "PLTR",
+      "ccy": "USD",
+      "ref_price": 180.87,
+      "value_gbp_ref": 153.8,
+      "plan": "trim",
+      "theme": "AI λογισμικό"
+    },
+    {
+      "ticker": "LITE",
+      "name": "Lumentum",
+      "yahoo": "LITE",
+      "ccy": "USD",
+      "ref_price": 552.6,
+      "value_gbp_ref": 111.2,
+      "plan": "hold",
+      "theme": "AI οπτικά"
+    },
+    {
+      "ticker": "VUSA",
+      "name": "Vanguard S&P 500",
+      "yahoo": "VUSA.L",
+      "ccy": "GBP",
+      "ref_price": 104.5725,
+      "value_gbp_ref": 32.3,
+      "plan": "core",
+      "theme": "Πυρήνας"
+    },
+    {
+      "ticker": "AMD",
+      "name": "AMD",
+      "yahoo": "AMD",
+      "ccy": "USD",
+      "ref_price": 407.45,
+      "value_gbp_ref": 15.5,
+      "plan": "hold",
+      "theme": "AI chips"
+    },
+    {
+      "ticker": "ASTS",
+      "name": "AST SpaceMobile",
+      "yahoo": "ASTS",
+      "ccy": "USD",
+      "ref_price": 24.93,
+      "value_gbp_ref": 12.7,
+      "plan": "close",
+      "theme": "Διάστημα"
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet",
+      "yahoo": "GOOGL",
+      "ccy": "USD",
+      "ref_price": 271.98,
+      "value_gbp_ref": 12.0,
+      "plan": "add",
+      "theme": "Ποιότητα"
+    },
+    {
+      "ticker": "NBIS",
+      "name": "Nebius",
+      "yahoo": "NBIS",
+      "ccy": "USD",
+      "ref_price": 90.23,
+      "value_gbp_ref": 4.7,
+      "plan": "close",
+      "theme": "AI cloud"
+    },
+    {
+      "ticker": "AGX",
+      "name": "Argan",
+      "yahoo": "AGX",
+      "ccy": "USD",
+      "ref_price": 290.38,
+      "value_gbp_ref": 3.9,
+      "plan": "close",
+      "theme": "Ενέργεια"
+    },
+    {
+      "ticker": "STRL",
+      "name": "Sterling Infra",
+      "yahoo": "STRL",
+      "ccy": "USD",
+      "ref_price": 274.62,
+      "value_gbp_ref": 3.5,
+      "plan": "close",
+      "theme": "Υποδομές"
+    }
   ],
   "other_small_gbp": 50.46,
   "other_small_label": "18 μικρές θέσεις (<£7)",
-  "targets_pct": {"VUSA": 28, "PLTR": 20, "GOOGL": 17, "LITE": 15, "AMD": 10, "GOLD": 5, "CASH": 5},
-  "market": {"vix": "^VIX", "spx": "^GSPC", "ndx": "^IXIC", "gold": "GC=F", "btc": "BTC-USD", "fx": "GBPUSD=X"},
+  "targets_pct": {
+    "VUSA": 28,
+    "PLTR": 20,
+    "GOOGL": 17,
+    "LITE": 15,
+    "AMD": 10,
+    "GOLD": 5,
+    "CASH": 5
+  },
+  "market": {
+    "vix": "^VIX",
+    "spx": "^GSPC",
+    "ndx": "^IXIC",
+    "gold": "GC=F",
+    "btc": "BTC-USD",
+    "fx": "GBPUSD=X"
+  },
   "news_queries": [
     "stock market outlook this week",
     "AI stocks selloff or rally",
     "Federal Reserve interest rates decision"
-  ]
+  ],
+  "fundamentals_snapshot": {
+    "_date": "2026-12-10",
+    "_source": "Yahoo Finance (χρησιμοποιείται όταν δεν υπάρχει FINNHUB_API_KEY)",
+    "PLTR": {
+      "pe": 71.1,
+      "roe": 40.9,
+      "margin": 50.3,
+      "growth": 95.9,
+      "debt_eq": 0.02
+    },
+    "LITE": {
+      "pe": 13.8,
+      "roe": -245.8,
+      "margin": -175.8,
+      "growth": 136.5,
+      "debt_eq": 0.31
+    },
+    "GOOGL": {
+      "pe": 17.7,
+      "roe": 44.3,
+      "margin": 50.0,
+      "growth": 24.7,
+      "debt_eq": 0.22
+    },
+    "AMD": {
+      "pe": 23.1,
+      "roe": 12.0,
+      "margin": 16.8,
+      "growth": 44.7,
+      "debt_eq": 0.13
+    },
+    "ASTS": {
+      "pe": -18.3,
+      "roe": -43.2,
+      "margin": 0,
+      "growth": 187.1,
+      "debt_eq": 1.9
+    }
+  },
+  "gold_proxy": "GC=F"
 }

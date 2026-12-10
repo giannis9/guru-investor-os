@@ -204,6 +204,9 @@ function glance(d){
       <div class="odd"><b class="num ${s.p_goal>=20?'up':'mut'}">${s.p_goal}%</b><span>πιθανότητα να φτάσει το x2 (${gbp(s.target)})</span></div>
       <div class="odd"><b class="num ${s.p_stop>=40?'down':'mut'}">${s.p_stop}%</b><span>πιθανότητα να αγγίξει το -20% στην πορεία</span></div>
     </div>
+    ${s.plan?`<div class="odd" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <span style="color:var(--txt);font-weight:700">Με το σχέδιο<br/><span class="mut" style="font-weight:500">μετά το καθάρισμα</span></span>
+      <span class="num" style="text-align:right;font-size:13px;color:var(--txt)">x2: <b class="${s.plan.p_goal>=s.p_goal?'up':'down'}" style="display:inline;font-size:15px">${s.plan.p_goal}%</b><br/>-20%: <b class="${s.plan.p_stop<=s.p_stop?'up':'down'}" style="display:inline;font-size:15px">${s.plan.p_stop}%</b></span></div>`:''}
     <div class="note">Πιθανό εύρος στο τέλος: <b class="num">${gbp(s.p10)}</b> – <b class="num">${gbp(s.p90)}</b> (μέσο ${gbp(s.p50)}). ${s.paths.toLocaleString('el')} προσομοιώσεις με τη μεταβλητότητα του τελευταίου έτους (${s.vol}%/έτος) και υπόθεση +8%/έτος. Δεν είναι εγγύηση.</div></div>`:''}
 
   <div class="card"><div class="lbl">Θέσεις · πάτα για λεπτομέρειες</div>

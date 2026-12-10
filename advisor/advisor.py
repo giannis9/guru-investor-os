@@ -63,13 +63,16 @@ def history(sym):
 def fundamentals(sym):
     if OFFLINE is not None:
         return OFFLINE.get("fundamentals", {}).get(sym, {})
+    snap = CFG.get("fundamentals_snapshot", {}).get(sym, {})
     if not FINNHUB or "." in sym or sym.startswith("^"):
-        return {}
+        return dict(snap)
     d = get_json(f"https://finnhub.io/api/v1/stock/metric?symbol={sym}&metric=all&token={FINNHUB}")
     m = (d or {}).get("metric") or {}
     pick = lambda *ks: next((m[k] for k in ks if m.get(k) is not None), None)
+    if not m:
+        return dict(snap)
     return {
-        "pe": pick("peTTM", "peBasicExclExtraTTM", "peNormalizedAnnual"),
+        "pe": snap.get("pe") or pick("peTTM", "peBasicExclExtraTTM", "peNormalizedAnnual"),
         "roe": pick("roeTTM", "roeRfy"),
         "margin": pick("netProfitMarginTTM", "netProfitMarginAnnual"),
         "growth": pick("revenueGrowthTTMYoy", "revenueGrowthQuarterlyYoy"),
@@ -95,20 +98,42 @@ def news(query, days=7, n=5):
     return out
 
 
-def ask_ai(prompt, max_tokens=1600):
+GROQ_PREFER = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "moonshotai/kimi-k2-instruct",
+               "qwen/qwen3-32b", "openai/gpt-oss-20b", "llama-3.1-8b-instant"]
+
+
+def groq_models():
+    auth = {"Authorization": f"Bearer {GROQ}"}
+    d = get_json("https://api.groq.com/openai/v1/models", headers=auth)
+    have = [m["id"] for m in (d or {}).get("data", []) if m.get("active", True)]
+    ordered = [m for m in GROQ_PREFER if m in have]
+    ordered += [m for m in have if m not in ordered and not any(x in m for x in ("whisper", "tts", "guard", "embed"))]
+    return ordered or GROQ_PREFER[:2]
+
+
+def ask_ai(prompt, max_tokens=1800):
     if OFFLINE is not None:
         return OFFLINE.get("ai")
     if not GROQ:
         return None
-    body = json.dumps({"model": "llama-3.3-70b-versatile", "temperature": 0.2,
-                       "max_tokens": max_tokens, "response_format": {"type": "json_object"},
-                       "messages": [{"role": "user", "content": prompt}]}).encode()
-    d = get_json("https://api.groq.com/openai/v1/chat/completions", data=body, timeout=60,
-                 headers={"Authorization": f"Bearer {GROQ}", "Content-Type": "application/json"})
-    try:
-        return json.loads(d["choices"][0]["message"]["content"])
-    except Exception:
-        return None
+    headers = {"Authorization": f"Bearer {GROQ}", "Content-Type": "application/json"}
+    for model in groq_models()[:3]:
+        for fmt in (True, False):
+            body = {"model": model, "temperature": 0.2, "max_tokens": max_tokens,
+                    "messages": [{"role": "user", "content": prompt}]}
+            if fmt:
+                body["response_format"] = {"type": "json_object"}
+            d = get_json("https://api.groq.com/openai/v1/chat/completions", headers=headers,
+                         data=json.dumps(body).encode(), timeout=90, tries=1)
+            try:
+                txt = d["choices"][0]["message"]["content"]
+                a, b = txt.find("{"), txt.rfind("}")
+                out = json.loads(txt[a:b + 1])
+                out["model"] = model
+                return out
+            except Exception:
+                continue
+    return None
 
 
 # ───────────────────────── μαθηματικά ─────────────────────────
@@ -278,6 +303,13 @@ def main():
 
     # Monte Carlo: πιθανότητα x2 και πιθανότητα να αγγίξει το -20%
     sims = monte_carlo(rows, series, total, small, base, peak)
+    # ίδια προσομοίωση για το χαρτοφυλάκιο-στόχο (μετά το καθάρισμα)
+    if mk.get("gold"):
+        series["GOLD"] = mk["gold"]
+    tw = {k: v / 100 for k, v in CFG["targets_pct"].items() if k != "CASH"}
+    plan_sims = monte_carlo(rows, series, total, small, base, peak, weights=tw)
+    if sims and plan_sims:
+        sims["plan"] = {k: plan_sims[k] for k in ("p_goal", "p_stop", "p10", "p50", "p90", "vol")}
 
     # κύρια κίνηση σήμερα
     closes = [r["ticker"] for r in rows if r["action"] == "ΚΛΕΙΣΕ"]
@@ -331,15 +363,18 @@ def main():
     print(f"OK  £{total:.2f}  vs base {vs_base:+.1f}%  dd {dd:.1f}%  {status_text}  mood {mood}")
 
 
-def monte_carlo(rows, series, total, small, base, peak, n=3000, seed=7):
-    live = [r for r in rows if r.get("price") and r["ticker"] in series]
-    if not live:
+def monte_carlo(rows, series, total, small, base, peak, n=3000, seed=7, weights=None):
+    """weights: {ticker: βάρος 0-1} — αν λείπει, παίρνει τα σημερινά βάρη. Ό,τι δεν έχει σειρά τιμών μετρά ως μετρητά."""
+    if weights is None:
+        weights = {r["ticker"]: r["value"] / total for r in rows if r.get("price")}
+    keys = [k for k in weights if k in series and weights[k] > 0]
+    if not keys:
         return None
-    by_date = [{d: c for d, c in zip(series[r["ticker"]]["dates"], series[r["ticker"]]["close"])} for r in live]
+    by_date = [{d: c for d, c in zip(series[k]["dates"], series[k]["close"])} for k in keys]
     common = sorted(set.intersection(*[set(m) for m in by_date]))[-252:]
     if len(common) < 60:
         return None
-    w = [r["value"] / total for r in live]
+    w = [weights[k] for k in keys]
     port = []
     for i in range(1, len(common)):
         port.append(sum(wi * (m[common[i]] / m[common[i - 1]] - 1) for wi, m in zip(w, by_date)))
